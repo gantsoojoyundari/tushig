@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Source of public/og.png and the icons. Re-render with: npm run og -->
+<meta charset="utf-8" />
+<style>
+  @import '/node_modules/@fontsource/cormorant/700.css';
+  @import '/node_modules/@fontsource/press-start-2p/400.css';
+  body { margin: 0; }
+  canvas { image-rendering: pixelated; position: absolute; }
+  #og { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #9B8FD6; }
+  #card { position: absolute; left: 330px; top: 130px; width: 540px; padding: 44px 34px; box-sizing: border-box; text-align: center; color: #8A3A64; background: #FDEAF3; border: 6px solid #8A3A64; box-shadow: inset 0 0 0 6px #F48FB8, inset 0 0 0 10px #FDEAF3, inset 0 0 0 14px #F7B9D2, 12px 12px 0 rgb(51 32 47 / .5); }
+  h1 { font: 700 70px/1 Cormorant; margin: 0 0 24px; }
+  p { font: 19px/1.7 'Press Start 2P'; margin: 0; color: #D9558F; }
+  #icon { position: relative; width: 180px; height: 180px; background: #FDEAF3; overflow: hidden; }
+</style>
+<div id="og"><div id="card"><h1></h1><p></p></div></div>
+<div id="icon"></div>
+<script type="module">
+  import { invite } from '/src/config/invite.ts';
+  import { drawSprite } from '/src/assets/loader.ts';
+  import { sprites } from '/src/assets/manifest.ts';
+  const put = (host, name, frame, x, y, k, flip) => {
+    const d = sprites[name], c = document.createElement('canvas');
+    c.width = d.w; c.height = d.h; drawSprite(c.getContext('2d'), name, frame, 0, 0);
+    Object.assign(c.style, { left: x + 'px', top: y + 'px', width: d.w * k + 'px', transform: flip ? 'scaleX(-1)' : '' });
+    host.prepend(c); return c;
+  };
+  const og = document.getElementById('og');
+  put(og, 'heroine3', 0, 100, 320, 7); put(og, 'boyfriend', 0, 870, 320, 7, true); put(og, 'heart', 0, 556, 34, 6);
+  for (let i = 0; i < 26; i++) put(og, 'petal', i % 4, (i * 317) % 1180, (i * 191) % 600, 3 + (i % 2));
+  put(og, 'branch', 0, -30, -30, 4); put(og, 'branch', 0, 750, -30, 4, true);
+  for (let x = 0; x < 1200; x += 80) put(og, 'ground', 0, x, 583, 5);
+  put(og, 'cloud', 0, 60, 170, 4); put(og, 'cloud', 1, 830, 150, 4);
+  put(og, 'background', 0, 0, -1480, 5);
+  document.querySelector('h1').textContent = invite.share.title;
+  document.querySelector('p').textContent = invite.share.description;
+  put(document.getElementById('icon'), 'heart', 0, 2, 2, 11);
+  await Promise.all([document.fonts.load('700 70px Cormorant', invite.share.title), document.fonts.load("19px 'Press Start 2P'", invite.share.description)]);
+  document.body.dataset.ready = 1;
+</script>

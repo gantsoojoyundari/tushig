@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Sprite sheets</title>
+<style>body{background:#9B8FD6;font:13px monospace;color:#33202F;margin:16px;display:flex;flex-wrap:wrap;gap:16px}canvas{image-rendering:pixelated;display:block;background:#b9aee6;max-width:none}a{color:inherit}</style>
+<script type="module">
+import { sprites } from '/src/assets/manifest.ts';
+import { sheet } from '/src/assets/loader.ts';
+const z = +new URLSearchParams(location.search).get('z') || 3;
+for (const [n, d] of Object.entries(sprites)) {
+  const s = sheet(n), el = document.createElement('div'), k = n === 'background' ? 1.5 : z;
+  s.style.width = d.w * d.frames * k + 'px';
+  const a = document.createElement('a'); a.textContent = `${n} ${d.w}x${d.h} x${d.frames}`; a.href = s.toDataURL(); a.download = n + '.png';
+  el.append(a, s); document.body.append(el);
+}
+document.body.dataset.ready = 1;
+</script>
